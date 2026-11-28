@@ -22,6 +22,9 @@ import java.lang.reflect.Modifier;
 import java.util.logging.Logger;
 import org.jboss.arquillian.container.spi.Container;
 import org.jboss.arquillian.container.spi.client.deployment.Deployment;
+import org.jboss.arquillian.container.spi.client.deployment.DeploymentDescription;
+import org.jboss.arquillian.container.spi.client.deployment.DeploymentScenario;
+import org.jboss.arquillian.container.spi.client.deployment.DeploymentTargetDescription;
 import org.jboss.arquillian.container.test.api.OperateOnDeployment;
 import org.jboss.arquillian.container.test.api.RunAsClient;
 import org.jboss.arquillian.container.test.impl.client.protocol.local.LocalProtocol;
@@ -88,6 +91,39 @@ public final class RunModeUtils {
     public static boolean isRunAsClientAndCheck(Deployment deployment, TestEvent event) {
         return isRunAsClientAndCheck(deployment, event.getTestClass(), event.getTestMethod(),
             isAnnotatedRunAsClient(event));
+    }
+
+    /**
+     * Returns true if the test the given event belongs to should run as client, performing the checks of
+     * {@link #isRunAsClientAndCheck(Deployment, TestEvent)}. Also logs a warning if the test silently falls back to the
+     * client side because no default deployment can be selected among its managed, testable deployments.
+     */
+    public static boolean isRunAsClientAndCheck(Deployment deployment, DeploymentScenario scenario, TestEvent event) {
+        boolean runAsClient = isRunAsClientAndCheck(deployment, event);
+
+        if (deployment == null && !isAnnotatedRunAsClient(event) && isDefaultDeploymentAmbiguous(scenario)) {
+            log.warning(String.format(
+                "The test method %s#%s will run on the client side, because the default deployment is ambiguous."
+                    + " Please specify the deployment or mark the test as a client test",
+                event.getTestClass().getJavaClass().getCanonicalName(), event.getTestMethod().getName()));
+        }
+        return runAsClient;
+    }
+
+    /**
+     * Only managed, testable archives count, as no other deployment can be expected to run the test in container by
+     * default.
+     */
+    private static boolean isDefaultDeploymentAmbiguous(DeploymentScenario scenario) {
+        return scenario != null
+            && scenario.deployment(DeploymentTargetDescription.DEFAULT) == null
+            && scenario.deployments().stream()
+                .map(Deployment::getDescription)
+                .anyMatch(RunModeUtils::isManagedTestableArchive);
+    }
+
+    private static boolean isManagedTestableArchive(DeploymentDescription description) {
+        return description.managed() && description.isArchiveDeployment() && description.testable();
     }
 
     private static boolean isRunAsClientAndCheck(Deployment deployment, TestClass testClass, Method testMethod,
