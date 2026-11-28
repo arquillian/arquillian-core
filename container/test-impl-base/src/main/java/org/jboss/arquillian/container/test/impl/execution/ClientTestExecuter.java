@@ -17,6 +17,7 @@
 package org.jboss.arquillian.container.test.impl.execution;
 
 import org.jboss.arquillian.container.spi.client.deployment.Deployment;
+import org.jboss.arquillian.container.spi.client.deployment.DeploymentScenario;
 import org.jboss.arquillian.container.test.impl.RunModeUtils;
 import org.jboss.arquillian.container.test.impl.execution.event.ExecutionEvent;
 import org.jboss.arquillian.container.test.impl.execution.event.LocalExecutionEvent;
@@ -39,8 +40,12 @@ public class ClientTestExecuter {
     @Inject
     private Instance<Deployment> deployment;
 
+    @Inject
+    private Instance<DeploymentScenario> deploymentScenario;
+
     public void execute(@Observes Test event) throws Exception {
-        boolean runAsClient = RunModeUtils.isRunAsClientAndCheck(this.deployment.get(), event);
+        boolean runAsClient = RunModeUtils.isRunAsClientAndCheck(this.deployment.get(),
+            this.deploymentScenario.get(), event);
 
         if (runAsClient) {
             executionEvent.fire(new LocalExecutionEvent(event.getTestMethodExecutor()));
