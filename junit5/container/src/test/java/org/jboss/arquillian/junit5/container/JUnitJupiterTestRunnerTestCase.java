@@ -70,8 +70,12 @@ public class JUnitJupiterTestRunnerTestCase {
     // The later abort of the class container must not replace the earlier failure of the template container, or the
     // client would rethrow the abort and report the test as aborted rather than failed
     Assertions.assertEquals(TestResult.Status.FAILED, result.getStatus());
-    Assertions.assertFalse(result.getThrowable() instanceof TestAbortedException,
-        () -> "Expected the template failure, but got " + result.getThrowable());
+    // Walk the cause chain, so the assertion holds whether or not JUnit wraps the failure of the argument source
+    Throwable cause = result.getThrowable();
+    while (cause != null && !ClassWithFailedTemplateAndAbortInAfterAll.SOURCE_FAILURE.equals(cause.getMessage())) {
+      cause = cause.getCause();
+    }
+    Assertions.assertNotNull(cause, () -> "Expected the argument source failure, but got " + result.getThrowable());
   }
 
   @Test
