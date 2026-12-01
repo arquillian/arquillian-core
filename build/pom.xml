@@ -102,7 +102,7 @@
     <profile>
       <id>junit6</id>
       <properties>
-        <version.junit-jupiter>6.1.2</version.junit-jupiter>
+        <version.junit-jupiter>6.1.3</version.junit-jupiter>
       </properties>
     </profile>
   </profiles>
