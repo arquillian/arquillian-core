@@ -34,6 +34,8 @@ final class EnclosingInstances {
 
     private final List<Object> instances;
 
+    private boolean handled;
+
     EnclosingInstances(final Object testInstance, final List<Object> instances) {
         this.testInstance = testInstance;
         this.instances = instances;
@@ -45,5 +47,17 @@ final class EnclosingInstances {
 
     List<Object> getInstances() {
         return instances;
+    }
+
+    /**
+     * Whether the enclosing instances have been handled for this test, either enriched or skipped because core is done
+     * enriching the test instance without them.
+     */
+    boolean isHandled() {
+        return handled;
+    }
+
+    void setHandled() {
+        handled = true;
     }
 }

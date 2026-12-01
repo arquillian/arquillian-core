@@ -25,7 +25,7 @@ import org.jboss.arquillian.junit5.EnclosingInstancesEnricher;
 import org.jboss.arquillian.junit5.MethodParameterObserver;
 
 /**
- * The remote extension for JUnit 5 in-container tests.
+ * The remote extension for JUnit Jupiter in-container tests.
  *
  * @author <a href="mailto:jperkins@redhat.com">James R. Perkins</a>
  * @author Radoslav Husar

@@ -31,9 +31,10 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 /**
- * Verifies that fields of the classes enclosing a {@code @Nested} test class are injected, both for their own
- * {@code @BeforeEach} and {@code @AfterEach} methods and for the nested classes using them. The test methods share a
- * name across the nesting levels, which the in-container runner must tell apart by class.
+ * Verifies that fields of the classes enclosing a {@link org.junit.jupiter.api.Nested} test class are injected, both
+ * for their own {@link org.junit.jupiter.api.BeforeEach} and {@link org.junit.jupiter.api.AfterEach} methods and for
+ * the nested classes using them. The test methods share a name across the nesting levels, which the in-container
+ * runner must tell apart by class.
  *
  * @author Radoslav Husar
  */

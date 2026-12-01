@@ -33,8 +33,9 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 /**
- * Verifies that {@link ArquillianResource} fields of the class enclosing a {@code @Nested} test class are injected,
- * both in the container and on the client, whether {@link RunAsClient} is on the test method or on the nested class.
+ * Verifies that {@link ArquillianResource} fields of the class enclosing a {@link org.junit.jupiter.api.Nested} test
+ * class are injected, both in the container and on the client, whether {@link RunAsClient} is on the test method or
+ * on the nested class.
  *
  * @author Radoslav Husar
  */

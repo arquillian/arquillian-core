@@ -29,6 +29,7 @@ import org.jboss.arquillian.test.spi.annotation.TestScoped;
 import org.jboss.arquillian.test.spi.event.enrichment.AfterEnrichment;
 import org.jboss.arquillian.test.spi.event.enrichment.BeforeEnrichment;
 import org.jboss.arquillian.test.spi.event.enrichment.EnrichmentEvent;
+import org.jboss.arquillian.test.spi.event.suite.Before;
 
 /**
  * Enriches the instances of the classes enclosing a {@link org.junit.jupiter.api.Nested} test class.
@@ -38,6 +39,11 @@ import org.jboss.arquillian.test.spi.event.enrichment.EnrichmentEvent;
  * used by their {@link org.junit.jupiter.api.BeforeEach} methods or by the nested test through the outer instance,
  * would be left unset. Enriching them once core reports that it enriched the test instance means they are enriched
  * exactly when it is, so the run mode decisions made in core apply to them as well.
+ *
+ * The {@link BeforeEnrichment} and {@link AfterEnrichment} events of the enclosing instances are fired while the
+ * {@link AfterEnrichment} of the test instance is being dispatched. Its observer here has a high precedence, so that
+ * other observers of the {@link AfterEnrichment} of the test instance, at a lower precedence, already see the enclosing
+ * instances enriched.
  *
  * @author Radoslav Husar
  */
@@ -63,17 +69,20 @@ public class EnclosingInstancesEnricher {
     }
 
     /**
-     * Enriches the enclosing instances, outermost first, after the test instance they belong to was enriched.
+     * Enriches the enclosing instances after the test instance they belong to was enriched, from the outermost one to
+     * the one directly enclosing the test instance.
      *
      * @param event the fired event
      */
-    public void enrichEnclosingInstances(@Observes AfterEnrichment event) {
+    public void enrichEnclosingInstances(@Observes(precedence = 100) AfterEnrichment event) {
         final EnclosingInstances enclosingInstances = enclosingInstancesProducer.get();
         // Only react to the enrichment of the test instance itself, not to that of the enclosing instances fired below
-        // or of method parameters
-        if (enclosingInstances == null || enclosingInstances.getTestInstance() != event.getInstance()) {
+        if (enclosingInstances == null || enclosingInstances.isHandled()
+            || enclosingInstances.getTestInstance() != event.getInstance()) {
             return;
         }
+        // Enrich them only once, even if another AfterEnrichment for the test instance is fired during Before
+        enclosingInstances.setHandled();
         final Collection<TestEnricher> testEnrichers = serviceLoader.get().all(TestEnricher.class);
         for (Object instance : enclosingInstances.getInstances()) {
             enrichmentEvent.fire(new BeforeEnrichment(instance, event.getMethod()));
@@ -81,6 +90,20 @@ public class EnclosingInstancesEnricher {
                 enricher.enrich(instance);
             }
             enrichmentEvent.fire(new AfterEnrichment(instance, event.getMethod()));
+        }
+    }
+
+    /**
+     * Stops reacting to the enrichment of the test instance once core is done enriching it in {@link Before}. The
+     * {@link AfterEnrichment} fired later for the same test instance by {@link MethodParameterObserver} must not enrich
+     * the enclosing instances again, nor at all when core did not enrich the test instance in this JVM.
+     *
+     * @param event the fired event
+     */
+    public void stopEnrichingEnclosingInstances(@Observes(precedence = -100) Before event) {
+        final EnclosingInstances enclosingInstances = enclosingInstancesProducer.get();
+        if (enclosingInstances != null) {
+            enclosingInstances.setHandled();
         }
     }
 }
