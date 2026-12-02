@@ -1,5 +1,8 @@
 name: Arquillian Integration Tests
 
+env:
+  MAVEN_ARGS: '--batch-mode --show-version --errors --fail-at-end'
+
 on:
   push:
     branches:
@@ -39,7 +42,7 @@ jobs:
           cache: maven
       - name: Build with Maven Java ${{ matrix.java }} - ${{ matrix.os }}
         run:  |
-          ./mvnw -V clean install -U -B -fae '-Pwildfly' '-T1'
+          ./mvnw clean install '-Pwildfly' '-T1'
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
@@ -76,7 +79,7 @@ jobs:
           cache: maven
       - name: Build with Maven Java ${{ matrix.java }} - ${{ matrix.os }}
         run:  |
-          ./mvnw -V clean install -U -B -fae '-Ppayara' '-T1'
+          ./mvnw clean install '-Ppayara' '-T1'
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
