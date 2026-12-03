@@ -83,19 +83,29 @@ public class JUnitJupiterTestRunner implements TestRunner {
         // Whether any container failed, as opposed to being aborted
         private boolean containerFailed;
 
-        public void executionSkipped(TestIdentifier testIdentifier, String reason) {
+        // The callbacks are synchronized since they may arrive concurrently when the deployment enables parallel
+        // execution, e.g. for the invocations of a parameterized or repeated test
+        @Override
+        public synchronized void executionSkipped(TestIdentifier testIdentifier, String reason) {
             exceptions.put(testIdentifier.getUniqueId(), new TestAbortedException(reason));
             aborted.add(testIdentifier.getUniqueId());
         }
 
-        public void executionFinished(TestIdentifier testIdentifier, TestExecutionResult testExecutionResult) {
+        @Override
+        public synchronized void executionFinished(TestIdentifier testIdentifier,
+                                                   TestExecutionResult testExecutionResult) {
             TestExecutionResult.Status status = testExecutionResult.getStatus();
 
             if (!testIdentifier.isTest()) {
                 if (status != TestExecutionResult.Status.SUCCESSFUL) {
-                    fatalError = testExecutionResult.getThrowable().orElseGet(() -> new Exception("Failed"));
+                    Throwable throwable = testExecutionResult.getThrowable().orElseGet(() -> new Exception("Failed"));
                     if (status == TestExecutionResult.Status.FAILED) {
+                        // A failure always takes precedence over an earlier abort
+                        fatalError = throwable;
                         containerFailed = true;
+                    } else if (!containerFailed) {
+                        // A later abort must not replace an earlier failure, or the client would report it as aborted
+                        fatalError = throwable;
                     }
                 }
                 return;
@@ -119,7 +129,7 @@ public class JUnitJupiterTestRunner implements TestRunner {
             }
         }
 
-        private TestResult getTestResult() {
+        private synchronized TestResult getTestResult() {
             // An aborted test, e.g. a failed assumption or a @Disabled method, is only reported as skipped if
             // nothing else went wrong. An abort combined with a failure elsewhere in the lifecycle, such as an
             // @AfterEach that threw, is reported by JUnit as a failure and remains one.
