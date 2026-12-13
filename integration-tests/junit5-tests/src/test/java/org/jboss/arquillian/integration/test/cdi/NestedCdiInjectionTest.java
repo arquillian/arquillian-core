@@ -58,7 +58,7 @@ public class NestedCdiInjectionTest {
 
     @Test
     public void validateGreeting() {
-        Assertions.assertEquals("Hello JUnit5!", greeter.greet("JUnit5"));
+        Assertions.assertEquals("Hello JUnit Jupiter!", greeter.greet("JUnit Jupiter"));
     }
 
     @AfterEach

@@ -192,7 +192,7 @@ public class ClientTestExecuterTestCase extends AbstractContainerTestTestBase {
     private static class ClassLevelRunModeAsClient {
     }
 
-    // Non-static member classes, like JUnit 5 @Nested test classes are
+    // Non-static member classes, like JUnit Jupiter @Nested test classes are
     private static class EnclosingRunModeDefault {
         class NestedRunModeDefault {
         }

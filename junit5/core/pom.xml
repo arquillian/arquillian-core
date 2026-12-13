@@ -12,7 +12,7 @@
   <groupId>org.jboss.arquillian.junit5</groupId>
   <artifactId>arquillian-junit5-core</artifactId>
 
-  <name>Arquillian TestRunner JUnit 5 Core</name>
+  <name>Arquillian TestRunner JUnit Jupiter Core</name>
 
   <dependencies>
     <!-- org.jboss.arquillian -->

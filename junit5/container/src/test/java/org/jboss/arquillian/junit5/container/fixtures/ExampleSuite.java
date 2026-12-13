@@ -7,7 +7,7 @@ import org.junit.platform.suite.api.Suite;
 import org.junit.platform.suite.api.SuiteDisplayName;
 
 @Suite
-@SuiteDisplayName("Junit5 Suite with failures and excludes")
+@SuiteDisplayName("JUnit Jupiter Suite with failures and excludes")
 @IncludeTags("shouldInclude")
 @ExcludeTags({"shouldExclude", "failOnFirst", "failOnSecond"})
 @SelectClasses({

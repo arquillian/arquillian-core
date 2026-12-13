@@ -52,7 +52,7 @@ public class TestEvent extends ClassEvent {
      * <p>Arquillian's class-scoped context — which holds the {@code DeploymentScenario}, container
      * references, and other class-level state — is keyed on the class passed to
      * {@link ClassEvent#ClassEvent(Class)}. For top-level test classes this is simply
-     * {@code testInstance.getClass()}. For JUnit 5 {@code @Nested} inner classes, however, the
+     * {@code testInstance.getClass()}. For JUnit Jupiter {@code @Nested} inner classes, however, the
      * runtime class of the test instance is the inner class itself, while the deployment and
      * class-scoped state belong to the outermost enclosing class (the one that declares the
      * {@code @Deployment} method). If the inner class were used as the context key, Arquillian
@@ -63,11 +63,11 @@ public class TestEvent extends ClassEvent {
      * non-static member class ({@code isMemberClass() && !isStatic()}). This is safe for all
      * supported test frameworks:</p>
      * <ul>
-     *   <li><b>JUnit 5</b> — {@code @Nested} classes are required to be non-static; JUnit 5
-     *       ignores the annotation on static inner classes. So the condition
+     *   <li><b>JUnit Jupiter</b> — {@code @Nested} classes are required to be non-static;
+     *       JUnit Jupiter ignores the annotation on static inner classes. So the condition
      *       {@code isMemberClass() && !isStatic()} matches exactly the set of {@code @Nested}
-     *       classes, without introducing a compile-time dependency on the JUnit 5 API in this
-     *       framework-agnostic SPI module.</li>
+     *       classes, without introducing a compile-time dependency on the JUnit Jupiter API in
+     *       this framework-agnostic SPI module.</li>
      *   <li><b>JUnit 4 / TestNG</b> — neither framework supports non-static inner classes as
      *       test classes, so {@code isMemberClass()} is always {@code false} and the loop is
      *       never entered.</li>
