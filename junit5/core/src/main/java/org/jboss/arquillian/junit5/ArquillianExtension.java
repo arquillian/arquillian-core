@@ -30,7 +30,7 @@ import org.junit.jupiter.api.extension.ReflectiveInvocationContext;
 import org.opentest4j.TestAbortedException;
 
 /**
- * Implements several JUnit 5 extension API interfaces to adapt JUnit 5 tests for Arquillian.
+ * Implements several JUnit Jupiter extension API interfaces to adapt JUnit Jupiter tests for Arquillian.
  *
  * @author Radoslav Husar
  */
@@ -246,8 +246,8 @@ public class ArquillianExtension implements BeforeAllCallback, AfterAllCallback,
                         invocation.proceed();
                     }));
             } catch (Throwable t) {
-                // If the event failed before invoking the LifecycleMethodExecutor, the JUnit 5 invocation was never
-                // consumed. Call skip() so JUnit does not generate "Chain of InvocationInterceptors never called
+                // If the event failed before invoking the LifecycleMethodExecutor, the JUnit Jupiter invocation was
+                // never consumed. Call skip() so JUnit does not generate "Chain of InvocationInterceptors never called
                 // invocation".
                 if (!proceedInvoked.get()) {
                     invocation.skip();
@@ -477,9 +477,10 @@ public class ArquillianExtension implements BeforeAllCallback, AfterAllCallback,
     }
 
     /**
-     * Returns {@code true} if the test class in the given context is a JUnit 5 {@code @Nested} inner class.
-     * Nested classes share the deployment and lifecycle of their enclosing test class, so Arquillian
-     * must not fire class-level events ({@code BeforeClass}/{@code AfterClass}) for them independently.
+     * Returns {@code true} if the test class in the given context is a JUnit Jupiter
+     * {@link org.junit.jupiter.api.Nested} inner class. Nested classes share the deployment and lifecycle
+     * of their enclosing test class, so Arquillian must not fire class-level events
+     * ({@code BeforeClass}/{@code AfterClass}) for them independently.
      */
     private static boolean isNestedTestClass(ExtensionContext context) {
         return context.getRequiredTestClass().isAnnotationPresent(Nested.class);

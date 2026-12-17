@@ -28,7 +28,7 @@
   </parent>
 
   <artifactId>junit5-tests</artifactId>
-  <name>Arquillian Core: JUnit 5 Integration Tests</name>
+  <name>Arquillian Core: JUnit Jupiter Integration Tests</name>
 
   <dependencies>
     <!-- Test Dependencies -->

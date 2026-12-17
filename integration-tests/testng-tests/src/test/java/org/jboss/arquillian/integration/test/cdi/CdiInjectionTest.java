@@ -55,6 +55,6 @@ public class CdiInjectionTest extends Arquillian {
     @Test
     public void validateGreeting() {
         Assert.assertNotNull(greeter, "Greeter should not be null");
-        Assert.assertEquals(greeter.greet("JUnit5"), "Hello JUnit5!");
+        Assert.assertEquals(greeter.greet("TestNG"), "Hello TestNG!");
     }
 }

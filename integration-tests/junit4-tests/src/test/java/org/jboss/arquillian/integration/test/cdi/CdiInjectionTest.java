@@ -57,6 +57,6 @@ public class CdiInjectionTest {
     @Test
     public void validateGreeting() {
         Assert.assertNotNull("Greeter should not be null", greeter);
-        Assert.assertEquals("Hello JUnit5!", greeter.greet("JUnit5"));
+        Assert.assertEquals("Hello JUnit 4!", greeter.greet("JUnit 4"));
     }
 }
