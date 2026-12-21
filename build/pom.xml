@@ -26,6 +26,7 @@
     <version.javax.inject>1</version.javax.inject>
     <version.junit>4.13.2</version.junit>
     <version.junit-jupiter>5.14.5</version.junit-jupiter>
+    <version.org.junit-pioneer>2.3.0</version.org.junit-pioneer>
     <version.mockito>4.11.0</version.mockito>
     <version.testng>7.5</version.testng>
     <version.assertj>3.27.7</version.assertj>
@@ -71,6 +72,13 @@
         <version>${version.junit-jupiter}</version>
         <type>pom</type>
         <scope>import</scope>
+      </dependency>
+
+      <!-- JUnit Pioneer -->
+      <dependency>
+        <groupId>org.junit-pioneer</groupId>
+        <artifactId>junit-pioneer</artifactId>
+        <version>${version.org.junit-pioneer}</version>
       </dependency>
 
       <!-- Workaround https://github.com/cbeust/testng/issues/1506#issuecomment-347178740 -->
