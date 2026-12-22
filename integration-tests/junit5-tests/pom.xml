@@ -38,6 +38,11 @@
       <scope>test</scope>
     </dependency>
     <dependency>
+      <groupId>org.junit-pioneer</groupId>
+      <artifactId>junit-pioneer</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
       <groupId>org.jboss.arquillian</groupId>
       <artifactId>common-tests</artifactId>
       <scope>test</scope>
@@ -48,6 +53,25 @@
       <scope>test</scope>
     </dependency>
   </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>lifecycle-tests</id>
+            <configuration>
+              <!-- JUnit Pioneer's @SetEnvironmentVariable mutates the environment map of java.lang.ProcessEnvironment
+                   by reflection, which a modern JDK strongly encapsulates. Only the client JVM needs the opens: the
+                   managed containers already start the server with both of them. -->
+              <argLine>--add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.util=ALL-UNNAMED</argLine>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
 
   <profiles>
     <profile>
